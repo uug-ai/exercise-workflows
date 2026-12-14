@@ -67,60 +67,25 @@ feed useful, structured results back into Hub.
 
 The included Go stage demonstrates the complete flow:
 
-```mermaid
----
-config:
-    theme: base
-    themeVariables:
-        fontFamily: Arial, sans-serif
-        fontSize: 14px
-        actorBkg: "#eff6ff"
-        actorBorder: "#93c5fd"
-        actorTextColor: "#0f172a"
-        actorLineColor: "#cbd5e1"
-        signalColor: "#475569"
-        signalTextColor: "#334155"
-        noteBkgColor: "#f0fdf4"
-        noteBorderColor: "#86efac"
-        noteTextColor: "#14532d"
-        labelBoxBkgColor: "#f8fafc"
-        labelBoxBorderColor: "#cbd5e1"
-        labelTextColor: "#334155"
-        loopTextColor: "#334155"
-    sequence:
-        mirrorActors: false
-        actorMargin: 25
-        width: 115
-        height: 48
-        boxMargin: 8
-        noteMargin: 8
-        messageMargin: 30
----
-sequenceDiagram
-    autonumber
-    participant Agent as Camera + Agent
-    participant Hub as Kerberos Hub
-    participant Queue as RabbitMQ
-    participant Worker as Go / YOLO11n
-    Agent->>Hub: Upload recording
-    Hub->>Queue: Forwarder dispatch<br/>Invocation + signed URL
-    Queue->>Worker: Deliver job
-    activate Worker
-    Note over Worker: Download video<br/>Detect persons
-    Worker->>Hub: Authenticated callback<br/>Analysis result
-    deactivate Worker
-    Hub->>Hub: Resolve stage
-    alt Person detected
-        Note over Hub: Timeline marker<br/>Recording description
-    else No person detected
-        Note over Hub: Recording unchanged
-    end
-```
+![The flow in five steps: the Agent uploads a recording to Hub; Hub's forwarder stage sends an invocation with a signed URL to your RabbitMQ queue; the queue delivers the job to your Go worker, which runs YOLO11n person detection; the worker calls Hub back with the result; Hub resolves the stage and adds a timeline marker and description, or leaves the recording unchanged when no person is found](docs/images/workflow-flow.svg)
 
-It downloads a recording from the signed URL in a workflow invocation, runs
-YOLO11n person detection, and submits the result to Hub. The implementation is
-ready to run once the Agent, workflow designer, forwarder destination,
-recording interval, and Hub callback credentials are configured.
+1. The Agent records on motion and uploads the recording to Hub.
+2. The workflow's forwarder stage publishes an invocation with a signed download
+   URL to your RabbitMQ queue.
+3. Your Go worker consumes the job, downloads the video and runs YOLO11n person
+   detection.
+4. The worker posts the analysis result back to Hub, authenticated with your
+   access token.
+5. Hub resolves the stage. A detected person adds a timeline marker and a
+   recording description; otherwise the recording stays unchanged.
+
+The implementation is ready to run once the Agent, workflow designer, forwarder
+destination, recording interval, and Hub callback credentials are configured.
+
+The picture is drawn with [Draw](https://draw.uug.ai), the architecture tool
+behind the diagrams on learn.uug.ai. [Open it in Draw](https://draw.uug.ai/#diagram=eyJncm91cHMiOlt7ImlkIjoiZWRnZSIsImxhYmVsIjoiRWRnZSIsIngiOjAsInkiOjIwLCJ3IjozMDAsImgiOjQyMH0seyJpZCI6Imh1YiIsImxhYmVsIjoiSHViIiwieCI6NDQwLCJ5IjoyMCwidyI6MzIwLCJoIjo2NjB9LHsiaWQiOiJ5b3VycyIsImxhYmVsIjoiWW91ciBicm9rZXIgYW5kIHdvcmtlciIsIngiOjg0MCwieSI6MjAsInciOjMyMCwiaCI6NjYwfV0sIm5vZGVzIjpbeyJpZCI6ImNhbWVyYSIsImtpbmQiOiJjYW1lcmEiLCJncm91cElkIjoiZWRnZSIsIngiOjUwLCJ5Ijo4MCwidyI6MjAwLCJoIjoxMjAsImhlYWRlciI6IkNBTUVSQSIsInRpdGxlIjoiQ2FtZXJhIiwic3VidGl0bGUiOiJSVFNQOi8vIn0seyJpZCI6ImFnZW50Iiwia2luZCI6ImFnZW50IiwiZ3JvdXBJZCI6ImVkZ2UiLCJ4Ijo0MCwieSI6MjYwLCJ3IjoyMjAsImgiOjE0MCwiaGVhZGVyIjoiQUdFTlQiLCJ0aXRsZSI6IkFnZW50Iiwic3VidGl0bGUiOiJSZWNvcmRzIG9uIG1vdGlvbiIsImJhZGdlcyI6WyJkb2NrZXIiLCJrdWJlcm5ldGVzIl19LHsiaWQiOiJodWIiLCJraW5kIjoiaHViIiwiZ3JvdXBJZCI6Imh1YiIsIngiOjQ4MCwieSI6MjYwLCJ3IjoyNDAsImgiOjE1MCwiaGVhZGVyIjoiSFVCIiwidGl0bGUiOiJIdWIiLCJzdWJ0aXRsZSI6IldvcmtmbG93IHdpdGggYSBmb3J3YXJkZXIgc3RhZ2UiLCJiYWRnZXMiOlsia3ViZXJuZXRlcyJdfSx7ImlkIjoicmVjb3JkaW5nIiwia2luZCI6ImRlZmF1bHQiLCJncm91cElkIjoiaHViIiwieCI6NDgwLCJ5Ijo1MjAsInciOjI0MCwiaCI6MTIwLCJoZWFkZXIiOiJSRUNPUkRJTkciLCJ0aXRsZSI6Ik1hcmtlciArIGRlc2NyaXB0aW9uIiwic3VidGl0bGUiOiJVbmNoYW5nZWQgd2hlbiBubyBwZXJzb24gaXMgZm91bmQifSx7ImlkIjoicXVldWUiLCJraW5kIjoiYW1xcCIsImdyb3VwSWQiOiJ5b3VycyIsIngiOjg4MCwieSI6ODAsInciOjI0MCwiaCI6MTMwLCJoZWFkZXIiOiJSQUJCSVRNUSIsInRpdGxlIjoiUmFiYml0TVEiLCJzdWJ0aXRsZSI6IllvdXIgZGVzdGluYXRpb24gcXVldWUifSx7ImlkIjoid29ya2VyIiwia2luZCI6ImRldGVjdGlvbiIsImdyb3VwSWQiOiJ5b3VycyIsIngiOjg4MCwieSI6NDQwLCJ3IjoyNDAsImgiOjE0MCwiaGVhZGVyIjoiU1RBR0UiLCJ0aXRsZSI6IkdvIHdvcmtlciIsInN1YnRpdGxlIjoiWU9MTzExbiBwZXJzb24gZGV0ZWN0aW9uIn1dLCJjb25uZWN0aW9ucyI6W3siZnJvbSI6ImNhbWVyYSIsInRvIjoiYWdlbnQiLCJmcm9tU2lkZSI6ImJvdHRvbSIsInRvU2lkZSI6InRvcCJ9LHsiZnJvbSI6ImFnZW50IiwidG8iOiJodWIiLCJmcm9tU2lkZSI6InJpZ2h0IiwidG9TaWRlIjoibGVmdCIsImtpbmQiOiJzb2xpZCIsImxhYmVsIjoiMSDCtyBVcGxvYWQgcmVjb3JkaW5nIn0seyJmcm9tIjoiaHViIiwidG8iOiJxdWV1ZSIsImZyb21TaWRlIjoidG9wIiwidG9TaWRlIjoibGVmdCIsImtpbmQiOiJzb2xpZCIsImxhYmVsIjoiMiDCtyBJbnZvY2F0aW9uICsgc2lnbmVkIFVSTCJ9LHsiZnJvbSI6InF1ZXVlIiwidG8iOiJ3b3JrZXIiLCJmcm9tU2lkZSI6ImJvdHRvbSIsInRvU2lkZSI6InRvcCIsImtpbmQiOiJzb2xpZCIsImxhYmVsIjoiMyDCtyBEZWxpdmVyIGpvYiJ9LHsiZnJvbSI6IndvcmtlciIsInRvIjoiaHViIiwiZnJvbVNpZGUiOiJsZWZ0IiwidG9TaWRlIjoicmlnaHQiLCJraW5kIjoic29saWQiLCJsYWJlbCI6IjQgwrcgQ2FsbGJhY2sgd2l0aCByZXN1bHQifSx7ImZyb20iOiJodWIiLCJ0byI6InJlY29yZGluZyIsImZyb21TaWRlIjoiYm90dG9tIiwidG9TaWRlIjoidG9wIiwia2luZCI6InNvbGlkIiwibGFiZWwiOiI1IMK3IFJlc29sdmUgdGhlIHN0YWdlIn1dfQ) to edit a copy,
+or change [docs/diagrams/workflow-flow.json](docs/diagrams/workflow-flow.json)
+and re-render it as described in the [addendum](ADDENDUM.md#diagrams).
 
 ## Prerequisites
 
