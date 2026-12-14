@@ -1,0 +1,30 @@
+{
+  "title": "Workflows exercise: a recording travels from the Agent through Hub to your stage and back",
+  "groups": [
+    { "id": "edge",  "label": "Edge",                   "x": 0,   "y": 20, "w": 300, "h": 420 },
+    { "id": "hub",   "label": "Hub",                    "x": 440, "y": 20, "w": 320, "h": 660 },
+    { "id": "yours", "label": "Your broker and worker", "x": 840, "y": 20, "w": 320, "h": 660 }
+  ],
+  "nodes": [
+    { "id": "camera", "kind": "camera", "groupId": "edge", "x": 50, "y": 80, "w": 200, "h": 120,
+      "header": "CAMERA", "title": "Camera", "subtitle": "RTSP://" },
+    { "id": "agent", "kind": "agent", "groupId": "edge", "x": 40, "y": 260, "w": 220, "h": 140,
+      "header": "AGENT", "title": "Agent", "subtitle": "Records on motion", "badges": ["docker", "kubernetes"] },
+    { "id": "hub", "kind": "hub", "groupId": "hub", "x": 480, "y": 260, "w": 240, "h": 150,
+      "header": "HUB", "title": "Hub", "subtitle": "Workflow with a forwarder stage", "badges": ["kubernetes"] },
+    { "id": "recording", "kind": "default", "groupId": "hub", "x": 480, "y": 520, "w": 240, "h": 120,
+      "header": "RECORDING", "title": "Marker + description", "subtitle": "Unchanged when no person is found" },
+    { "id": "queue", "kind": "amqp", "groupId": "yours", "x": 880, "y": 80, "w": 240, "h": 130,
+      "header": "RABBITMQ", "title": "RabbitMQ", "subtitle": "Your destination queue" },
+    { "id": "worker", "kind": "detection", "groupId": "yours", "x": 880, "y": 440, "w": 240, "h": 140,
+      "header": "STAGE", "title": "Go worker", "subtitle": "YOLO11n person detection" }
+  ],
+  "connections": [
+    { "from": "camera", "to": "agent", "fromSide": "bottom", "toSide": "top" },
+    { "from": "agent", "to": "hub", "fromSide": "right", "toSide": "left", "kind": "solid", "label": "1 · Upload recording" },
+    { "from": "hub", "to": "queue", "fromSide": "top", "toSide": "left", "kind": "solid", "label": "2 · Invocation + signed URL" },
+    { "from": "queue", "to": "worker", "fromSide": "bottom", "toSide": "top", "kind": "solid", "label": "3 · Deliver job" },
+    { "from": "worker", "to": "hub", "fromSide": "left", "toSide": "right", "kind": "solid", "label": "4 · Callback with result" },
+    { "from": "hub", "to": "recording", "fromSide": "bottom", "toSide": "top", "kind": "solid", "label": "5 · Resolve the stage" }
+  ]
+}

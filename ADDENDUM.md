@@ -300,6 +300,7 @@ Idempotency-Key: <runId>:<operation>
 | [internal/app/logging.go](internal/app/logging.go) | Structured logging and credential redaction |
 | [examples/workflow-invocation.json](examples/workflow-invocation.json) | Offline invocation fixture |
 | [.devcontainer/Dockerfile](.devcontainer/Dockerfile) | OpenCV, ONNX Runtime, and YOLO model environment |
+| [docs/diagrams/](docs/diagrams/) | The README's flow figure as a Draw diagram, with its render script (see [Diagrams](#diagrams)) |
 
 ## Testing
 
@@ -331,3 +332,24 @@ ONNXRUNTIME_SHARED_LIBRARY_INTEGRATION="$ONNXRUNTIME_SHARED_LIBRARY" \
 
 Run these tests from the repository root in the development container. Load
 `.env` first to set the model/runtime paths for the opt-in integration test.
+
+## Diagrams
+
+The flow figure in the README, `docs/images/workflow-flow.svg`, is rendered
+from `docs/diagrams/workflow-flow.json` with the renderer of
+[Draw](https://draw.uug.ai), so it looks like the architecture diagrams on
+learn.uug.ai. The JSON is the Learn designer format that Draw imports: groups,
+nodes with a block `kind`, and connections with sides and labels.
+
+To change it, edit the JSON and re-render with a checkout of Draw
+([uug-ai/collaborate](https://github.com/uug-ai/collaborate)) beside this
+repository:
+
+```bash
+(cd ../collaborate/web && npm install)
+node docs/diagrams/render.mjs ../collaborate/web docs/diagrams/workflow-flow.json
+```
+
+The script writes the SVG and prints the **Open in Draw** link that the README
+carries; paste the new link there. Do not hand-edit the SVG. Opening the link
+in Draw edits a copy on a shared board without changing this repository.
