@@ -1,7 +1,7 @@
 # Exercise addendum: technical reference
 
 This is optional reference material for the
-[Augment Vision workflow exercise](README.md). Complete the baseline, inspect
+[Workflows exercise](README.md). Complete the baseline, inspect
 what happens, and develop your own explanation and extension first. Use this
 page when you need a contract example, want to investigate the implementation,
 or are troubleshooting a specific problem.
