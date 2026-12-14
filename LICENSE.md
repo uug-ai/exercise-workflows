@@ -58,7 +58,7 @@ Environment, as defined below. By using them, you confirm that you are.
 ## 2. Learning and skills development only
 
 The Materials are provided only for education, training, and skills
-development, so that you can learn how the Augment Vision platform works.
+development, so that you can learn how the UUG platform works.
 
 The Materials are not a product and are not ready for production. Do not use
 them, or Your Work based on them, for any of the following:
@@ -114,7 +114,7 @@ Terms of Service require for viewing the repository on GitHub.
    any use of it by you or by anyone else. This stays true when a tutor
    discusses your work with you or gives you feedback.
 3. Your Work is not a UUG.AI product. Do not present it as made, approved, or
-   endorsed by UUG.AI or Augment Vision.
+   endorsed by UUG.AI.
 4. You may use Your Contributions on their own, without any Materials, as you
    see fit, subject to sections 8 and 9.
 5. If you choose to submit an issue, pull request, comment, or other feedback
@@ -283,7 +283,7 @@ UUG.AI has no obligation to provide support, feedback, accounts, or updates.
 ## 14. Trademarks
 
 These terms grant no rights to use the names, logos, or trademarks of UUG.AI,
-Augment Vision, Kerberos, or Hub. You may use them only to refer accurately to
+UUG, Kerberos, or Hub. You may use them only to refer accurately to
 the exercise and the products it uses.
 
 ## 15. Termination

@@ -1,4 +1,4 @@
-# Augment Vision Workflow Exercise
+# Workflows Exercise
 
 > [!IMPORTANT]
 > **This repository is for learning and skills development only.** You must
@@ -24,12 +24,12 @@
 > _Terms updated on 23 November 2026: section 7 describes handing in at
 > submit.uug.ai, what is stored, who sees it and when it is deleted._
 
-![Augment Vision recording with a pedestrian classification](docs/images/hub-workflow-exercise-header.jpg)
+![Hub recording with a pedestrian classification](docs/images/hub-workflow-exercise-header.jpg)
 
 ## Goal of the exercise
 
-The goal of this exercise is to help a learner understand the complete Augment
-Vision product flow: how video is captured at the edge, stored and orchestrated
+The goal of this exercise is to help a learner understand the complete UUG
+product flow: how video is captured at the edge, stored and orchestrated
 through Hub, processed by a custom machine-learning stage, and enriched with
 structured feedback that makes recordings searchable and filterable.
 
@@ -43,7 +43,7 @@ By completing the exercise, the learner should be able to:
 - understand how those results support timeline review, search, and filtering;
   and
 - identify the contracts, runtime behavior, and operational concerns needed to
-  build production features at Augment Vision.
+  build production features at UUG.
 
 This is a guided but deliberately open-ended exercise. The repository already
 contains a working person-detection example; the learner should first configure
@@ -60,7 +60,7 @@ of their choice. For example, they might:
 - produce different markers and searchable recording metadata.
 
 The important outcome is not one particular model. It is understanding how to
-integrate custom computer-vision logic into the Augment Vision platform and
+integrate custom computer-vision logic into the UUG platform and
 feed useful, structured results back into Hub.
 
 ## Working reference implementation
@@ -148,15 +148,15 @@ recording interval, and Hub callback credentials are configured.
 The dev container supports `amd64` and `arm64`. It installs Go, OpenCV, ONNX
 Runtime, and the checksum-verified YOLO11n model.
 
-## 0. Join the Augment Vision Slack
+## 0. Join the UUG Slack
 
-1. Open [join.uug.ai](https://join.uug.ai) and join the Augment Vision Slack
+1. Open [join.uug.ai](https://join.uug.ai) and join the UUG Slack
    workspace. If you are already a member, continue with your existing account.
 2. Open the **#general** channel and post a short message saying that you want
-   to start the Augment Vision workflow exercise and need the tutor handoff.
+   to start the Workflows exercise and need the tutor handoff.
    Do not post credentials, tokens, passwords, private keys, or account details
    in the channel.
-3. Wait for an Augment Vision team member or tutor to contact you in a direct
+3. Wait for a UUG team member or tutor to contact you in a direct
    message. Continue the account-identification and access conversation in that
    DM. Secrets must still be sent only through the private method approved by
    your tutor.
@@ -789,7 +789,7 @@ and your handoff in your tutor DM instead.
 
 ## Completion checklist
 
-- [ ] Augment Vision Slack is joined through `https://join.uug.ai`, the tutor handoff was requested in **#general**, and the conversation continued in a DM.
+- [ ] UUG Slack is joined through `https://join.uug.ai`, the tutor handoff was requested in **#general**, and the conversation continued in a DM.
 - [ ] Hub account is created and the tutor has assigned an active exercise plan.
 - [ ] Tutor-provided Agent credentials are available, and the default organisation/project created during registration is selected.
 - [ ] Tutor-provided RabbitMQ connection details, credentials, and queue declaration permission are available.
@@ -829,7 +829,7 @@ required step in the exercise.
 
 ## Help needed?
 
-You can ask for help at any point in the Augment Vision Slack:
+You can ask for help at any point in the UUG Slack:
 
 - post a general question in **#general** so the community or team can help; or
 - continue in a direct message with your tutor for account-specific guidance.
