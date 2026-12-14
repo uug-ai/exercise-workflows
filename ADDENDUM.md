@@ -26,7 +26,12 @@ For each valid invocation, the worker:
    100 MiB limit
 3. stages the bytes in a private temporary file because OpenCV video capture
    requires a filename
-4. samples frames at `YOLO_SAMPLE_FPS`
+4. samples frames at `YOLO_SAMPLE_FPS` and letterboxes each one into the
+   640×640 model input: scaled to fit with its aspect ratio kept, centred on
+   grey (114) padding, as YOLO was trained. If you use the model's boxes,
+   they are in input coordinates: see `letterbox` in
+   [internal/app/yolo.go](internal/app/yolo.go) to map them back to frame
+   pixels.
 5. runs YOLO11n until the first person confidence reaches
    `YOLO_CONFIDENCE`
 6. submits one of the two result forms below

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"image/color"
 	"math"
 	"os"
 	"strconv"
@@ -172,14 +173,46 @@ func detectPersonInFrame(session *ort.DynamicAdvancedSession, frame gocv.Mat) (f
 	return personConfidence(output.GetData(), output.GetShape())
 }
 
+// letterbox is where a frame lands in the square YOLO input: scaled to fit
+// with its aspect ratio kept, then centred on padding. Boxes the model returns
+// are in input coordinates: subtract left and top, then divide by the scale
+// (width / frame width) to get frame pixels.
+type letterbox struct {
+	width, height, left, top int
+}
+
+// yoloPadding is the grey Ultralytics pads letterboxed images with in
+// training and inference.
+var yoloPadding = color.RGBA{R: 114, G: 114, B: 114}
+
+func letterboxFor(frameWidth, frameHeight int) letterbox {
+	scale := min(float64(yoloInputSize)/float64(frameWidth), float64(yoloInputSize)/float64(frameHeight))
+	width := min(yoloInputSize, max(1, int(math.Round(float64(frameWidth)*scale))))
+	height := min(yoloInputSize, max(1, int(math.Round(float64(frameHeight)*scale))))
+	return letterbox{width: width, height: height, left: (yoloInputSize - width) / 2, top: (yoloInputSize - height) / 2}
+}
+
+// yoloInput letterboxes the frame into the model's input, as YOLO was
+// trained: stretching a 16:9 frame to a square squashes people and makes
+// the model miss many of them, most of all large people close to the camera.
 func yoloInput(frame gocv.Mat) ([]float32, error) {
+	if frame.Empty() || frame.Cols() <= 0 || frame.Rows() <= 0 {
+		return nil, errors.New("YOLO received an empty video frame")
+	}
+	box := letterboxFor(frame.Cols(), frame.Rows())
 	resized := gocv.NewMat()
 	defer resized.Close()
-	gocv.Resize(frame, &resized, image.Pt(yoloInputSize, yoloInputSize), 0, 0, gocv.InterpolationLinear)
-	if resized.Empty() || resized.Channels() != 3 {
+	gocv.Resize(frame, &resized, image.Pt(box.width, box.height), 0, 0, gocv.InterpolationLinear)
+	padded := gocv.NewMat()
+	defer padded.Close()
+	gocv.CopyMakeBorder(resized, &padded,
+		box.top, yoloInputSize-box.height-box.top,
+		box.left, yoloInputSize-box.width-box.left,
+		gocv.BorderConstant, yoloPadding)
+	if padded.Empty() || padded.Channels() != 3 || padded.Cols() != yoloInputSize || padded.Rows() != yoloInputSize {
 		return nil, errors.New("YOLO could not prepare a three-channel video frame")
 	}
-	pixels := resized.ToBytes()
+	pixels := padded.ToBytes()
 	pixelCount := yoloInputSize * yoloInputSize
 	if len(pixels) != pixelCount*3 {
 		return nil, errors.New("YOLO received an unexpected video frame layout")
